@@ -2,610 +2,599 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>专属吃饭 Booking System 🍽️</title>
-  <!-- 引入 Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 引入 Google Fonts: Inter & Noto Sans SC -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Inter"', '"Noto Sans SC"', 'sans-serif'],
-          },
-          colors: {
-            cream: {
-              50: '#FDFCF8',
-              100: '#F7F5EC',
-              200: '#EFECE0',
-            },
-            sage: {
-              50: '#F2F6F0',
-              100: '#E2ECE0',
-              200: '#C5D8C1',
-              400: '#8BAE83',
-              500: '#6D9464',
-              600: '#55784D',
-              700: '#425E3B',
-            },
-            avocado: {
-              bg: '#E8F0D8',
-              bubble: '#96B37C',
-            }
-          },
-          boxShadow: {
-            'soft': '0 10px 30px -5px rgba(85, 120, 77, 0.08)',
-            'card': '0 4px 16px -2px rgba(66, 94, 59, 0.06)',
-          }
-        }
-      }
-    }
-  </script>
-
   <style>
-    /* 自定义平滑过渡与小票锯齿细节 */
-    body {
-      background-color: #F7F5EC;
-      background-image: radial-gradient(#DCE5D2 1px, transparent 1px);
-      background-size: 20px 20px;
+    :root {
+      --bg-cream: #FAF8F2;
+      --card-white: #FFFFFF;
+      --sage-green: #6B8E6E;
+      --sage-dark: #4F6F52;
+      --sage-light: #EEF3EE;
+      --text-main: #2C352D;
+      --text-muted: #6C786E;
+      --border-soft: #E2E8E2;
+      --accent-gold: #D9A05B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
 
-    .option-card {
-      transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(#DCE5DC 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px 48px;
     }
 
-    .option-card:active {
-      transform: scale(0.97);
+    .container {
+      width: 100%;
+      max-width: 440px;
     }
 
-    /* 电子票据左右半圆缺口效果 */
-    .ticket-notch-left,
-    .ticket-notch-right {
+    .header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card-white);
+      border: 1px solid var(--border-soft);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--sage-dark);
+      font-weight: 500;
+      box-shadow: 0 2px 8px rgba(79, 111, 82, 0.06);
+      margin-bottom: 12px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--sage-green);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(107, 142, 110, 0.6); }
+      70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(107, 142, 110, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(107, 142, 110, 0); }
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.3px;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .card {
+      background: var(--card-white);
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 8px 24px rgba(44, 53, 45, 0.05);
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-title span.step {
+      background: var(--sage-light);
+      color: var(--sage-dark);
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    /* 日期网格 */
+    .date-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .option-btn {
+      background: var(--bg-cream);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .option-btn:hover {
+      border-color: var(--sage-green);
+    }
+
+    .option-btn.active {
+      background: var(--sage-light);
+      border-color: var(--sage-green);
+      box-shadow: 0 4px 12px rgba(107, 142, 110, 0.14);
+    }
+
+    .option-btn.active::after {
+      content: "✓";
       position: absolute;
-      width: 24px;
-      height: 24px;
-      background-color: #F7F5EC;
-      border-radius: 9999px;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 10;
-    }
-    .ticket-notch-left {
-      left: -12px;
-      box-shadow: inset -2px 0 4px rgba(0, 0, 0, 0.04);
-    }
-    .ticket-notch-right {
-      right: -12px;
-      box-shadow: inset 2px 0 4px rgba(0, 0, 0, 0.04);
+      top: 10px;
+      right: 12px;
+      color: var(--sage-dark);
+      font-weight: bold;
+      font-size: 14px;
     }
 
-    @keyframes popIn {
-      0% {
-        opacity: 0;
-        transform: translateY(16px) scale(0.97);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+    .date-day {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: block;
     }
 
-    .animate-pop-in {
-      animation: popIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    .date-num {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .tag-holiday {
+      display: inline-block;
+      font-size: 10px;
+      background: #FFF3E0;
+      color: #C87D28;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    /* 时段 & 美食网格 */
+    .pill-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .pill-btn {
+      background: var(--bg-cream);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn.active {
+      background: var(--sage-light);
+      border-color: var(--sage-green);
+      color: var(--sage-dark);
+      font-weight: 600;
+    }
+
+    textarea {
+      width: 100%;
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-cream);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text-main);
+      resize: none;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus {
+      border-color: var(--sage-green);
+      background: var(--card-white);
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--sage-green);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(107, 142, 110, 0.3);
+      transition: all 0.2s ease;
+      margin-top: 6px;
+    }
+
+    .submit-btn:hover {
+      background: var(--sage-dark);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    /* 预约成功小票弹窗 */
+    .ticket-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 38, 31, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .ticket-overlay.show {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .ticket {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 380px;
+      border-radius: 20px;
+      padding: 24px 20px;
+      position: relative;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+      text-align: center;
+    }
+
+    .ticket-badge {
+      display: inline-block;
+      background: var(--sage-light);
+      color: var(--sage-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .ticket h2 {
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .ticket-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .ticket-details {
+      background: var(--bg-cream);
+      border: 1px dashed #B8C7B9;
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: left;
+      font-size: 14px;
+      line-height: 1.8;
+      margin-bottom: 18px;
+    }
+
+    .ticket-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ticket-label {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .ticket-val {
+      font-weight: 600;
+      color: var(--text-main);
+      text-align: right;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-wa {
+      background: #25D366;
+      color: #FFFFFF;
+    }
+
+    .btn-copy {
+      background: var(--sage-light);
+      color: var(--sage-dark);
+    }
+
+    .btn-close {
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      border: none;
+      cursor: pointer;
+      margin-top: 4px;
     }
   </style>
 </head>
-<body class="min-h-screen text-stone-800 antialiased selection:bg-sage-200 selection:text-sage-700 pb-12">
+<body>
 
-  <!-- 顶部提示 Toast（替代 alert） -->
-  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
-    <div id="toast-inner" class="bg-stone-800 text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
-      <span id="toast-icon">✨</span>
-      <span id="toast-text">提示信息</span>
+<div class="container">
+  <div class="header">
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      <span>下周档期已正式开放预约</span>
+    </div>
+    <h1>专属吃饭 Booking System 🍽️</h1>
+    <p class="subtitle">这次不慢了，时间地点你来选 🤏</p>
+  </div>
+
+  <!-- 步骤 1：日期 -->
+  <div class="card">
+    <div class="section-title"><span class="step">STEP 1</span> 选一个下周有空的日子</div>
+    <div class="date-grid" id="dateGrid">
+      <button type="button" class="option-btn" data-val="下周一 (12月21日)">
+        <span class="date-day">下周一 Mon</span>
+        <span class="date-num">12月21日</span>
+      </button>
+      <button type="button" class="option-btn" data-val="下周二 (12月22日)">
+        <span class="date-day">下周二 Tue</span>
+        <span class="date-num">12月22日</span>
+      </button>
+      <button type="button" class="option-btn" data-val="下周三 (12月23日)">
+        <span class="date-day">下周三 Wed</span>
+        <span class="date-num">12月23日</span>
+      </button>
+      <button type="button" class="option-btn" data-val="下周四 (12月24日 平安夜)">
+        <span class="date-day">下周四 Thu</span>
+        <span class="date-num">12月24日</span>
+        <span class="tag-holiday">🎄 平安夜</span>
+      </button>
+      <button type="button" class="option-btn" data-val="下周五 (12月25日 圣诞节)">
+        <span class="date-day">下周五 Fri</span>
+        <span class="date-num">12月25日</span>
+        <span class="tag-holiday">🎅 圣诞节</span>
+      </button>
+      <button type="button" class="option-btn" data-val="下周六 (12月26日)">
+        <span class="date-day">下周六 Sat</span>
+        <span class="date-num">12月26日</span>
+      </button>
+      <button type="button" class="option-btn" data-val="下周日 (12月27日)">
+        <span class="date-day">下周日 Sun</span>
+        <span class="date-num">12月27日</span>
+      </button>
+      <button type="button" class="option-btn" data-val="下周哪天都行，你定时间">
+        <span class="date-day">其他 / 随缘</span>
+        <span class="date-num">哪天都行你定</span>
+      </button>
     </div>
   </div>
 
-  <!-- 主容器：移动端优先设计 -->
-  <main class="max-w-md mx-auto px-4 pt-6 sm:pt-10">
+  <!-- 步骤 2：时段 -->
+  <div class="card">
+    <div class="section-title"><span class="step">STEP 2</span> 哪个时段比较方便？</div>
+    <div class="pill-grid" id="timeGrid">
+      <button type="button" class="pill-btn" data-val="午餐 Lunch">☀️ 午餐 Lunch</button>
+      <button type="button" class="pill-btn" data-val="下午茶 / 咖啡 ☕">🍰 下午茶 / 咖啡</button>
+      <button type="button" class="pill-btn" data-val="晚餐 Dinner 🌙">🌙 晚餐 Dinner</button>
+      <button type="button" class="pill-btn" data-val="宵夜 Supper ✨">🍢 宵夜 Supper</button>
+    </div>
+  </div>
 
-    <!-- 1. 头部 Header -->
-    <header class="text-center mb-6">
-      <div class="inline-flex items-center gap-1.5 bg-white/90 border border-sage-200 text-sage-700 text-xs font-medium px-3.5 py-1.5 rounded-full shadow-sm mb-3">
-        <span class="w-2 h-2 rounded-full bg-sage-500 animate-pulse"></span>
-        <span>下周档期已正式开放预约</span>
+  <!-- 步骤 3：想吃什么 -->
+  <div class="card">
+    <div class="section-title"><span class="step">STEP 3</span> 想吃点什么？</div>
+    <div class="pill-grid" id="foodGrid">
+      <button type="button" class="pill-btn" data-val="火锅 / 烤肉 🍲">🍲 火锅 / 烤肉</button>
+      <button type="button" class="pill-btn" data-val="日料 / 寿司 🍣">🍣 日料 / 寿司</button>
+      <button type="button" class="pill-btn" data-val="西餐 / Cafe 🍝">🍝 西餐 / Cafe</button>
+      <button type="button" class="pill-btn" data-val="中餐 / 本地美食 🍜">🍜 中餐 / 煮炒</button>
+      <button type="button" class="pill-btn" data-val="甜品 / 奶茶局 🧋">🧋 甜品 / 奶茶</button>
+      <button type="button" class="pill-btn" data-val="随便 / 交给你安排 😎">😎 随便 / 你决定</button>
+    </div>
+  </div>
+
+  <!-- 步骤 4：备注 -->
+  <div class="card">
+    <div class="section-title"><span class="step">STEP 4</span> 补充备注（可选）</div>
+    <textarea id="noteInput" rows="2" placeholder="比如：想去的店名、忌口，或者夸我这次手速终于变快了..."></textarea>
+  </div>
+
+  <button type="button" class="submit-btn" id="submitBtn">确认锁定下周档期 ✨</button>
+</div>
+
+<!-- 预约凭证弹窗 -->
+<div class="ticket-overlay" id="ticketOverlay">
+  <div class="ticket">
+    <div class="ticket-badge">BOOKING CONFIRMED · #001</div>
+    <h2>下周档期锁定成功！🎉</h2>
+    <p class="ticket-sub">系统已自动同步通知，这次绝对不慢了</p>
+
+    <div class="ticket-details">
+      <div class="ticket-row">
+        <span class="ticket-label">预约日期：</span>
+        <span class="ticket-val" id="resDate">-</span>
       </div>
-      <h1 class="text-2xl sm:text-3xl font-bold text-stone-800 tracking-tight">
-        专属吃饭 Booking System <span class="inline-block">🍽️</span>
-      </h1>
-      <p class="text-stone-500 text-sm sm:text-base mt-2">
-        这次不慢了，时间地点你来选 <span class="inline-block">🤏</span>
-      </p>
-    </header>
-
-    <!-- 表单视图 -->
-    <section id="booking-form-section" class="space-y-5">
-
-      <!-- 2. 日期选择 Date Selection -->
-      <div class="bg-white rounded-3xl p-5 shadow-card border border-sage-100">
-        <div class="flex items-center justify-between mb-3.5">
-          <h2 class="text-base font-bold text-stone-800 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-sage-100 text-sage-700 text-xs flex items-center justify-center font-bold">1</span>
-            <span>下周哪天有空？</span>
-          </h2>
-          <span class="text-xs text-stone-400">2026年12月</span>
-        </div>
-
-        <div id="date-grid" class="grid grid-cols-2 gap-2.5">
-          <!-- 由 JS 动态渲染周一至周日 + 其他时间 -->
-        </div>
+      <div class="ticket-row">
+        <span class="ticket-label">预约时段：</span>
+        <span class="ticket-val" id="resTime">-</span>
       </div>
-
-      <!-- 3. 时段选择 Time Slot Selection -->
-      <div class="bg-white rounded-3xl p-5 shadow-card border border-sage-100">
-        <div class="flex items-center justify-between mb-3.5">
-          <h2 class="text-base font-bold text-stone-800 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-sage-100 text-sage-700 text-xs flex items-center justify-center font-bold">2</span>
-            <span>想约什么时段？</span>
-          </h2>
-          <span class="text-xs text-stone-400">单选</span>
-        </div>
-
-        <div id="time-grid" class="grid grid-cols-2 gap-2.5">
-          <!-- 由 JS 动态渲染 -->
-        </div>
+      <div class="ticket-row">
+        <span class="ticket-label">想吃料理：</span>
+        <span class="ticket-val" id="resFood">-</span>
       </div>
-
-      <!-- 4. 餐点 / 活动偏好 Food / Activity Preference -->
-      <div class="bg-white rounded-3xl p-5 shadow-card border border-sage-100">
-        <div class="flex items-center justify-between mb-3.5">
-          <h2 class="text-base font-bold text-stone-800 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-sage-100 text-sage-700 text-xs flex items-center justify-center font-bold">3</span>
-            <span>最近想吃什么？</span>
-          </h2>
-          <span class="text-xs text-stone-400">可选或自填</span>
-        </div>
-
-        <div id="food-grid" class="space-y-2.5">
-          <!-- 由 JS 动态渲染 -->
-        </div>
-
-        <!-- 自定义想吃的输入框 -->
-        <div class="mt-3">
-          <input
-            type="text"
-            id="custom-food-input"
-            placeholder="或者有特别想吃的店 / 料理？写这里..."
-            class="w-full text-sm bg-cream-50 border border-sage-200 rounded-2xl px-4 py-3 text-stone-700 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-sage-400 focus:border-transparent transition"
-          />
-        </div>
+      <div class="ticket-row">
+        <span class="ticket-label">特别备注：</span>
+        <span class="ticket-val" id="resNote">-</span>
       </div>
+    </div>
 
-      <!-- 5. 备注 / 想说的话 Note Input -->
-      <div class="bg-white rounded-3xl p-5 shadow-card border border-sage-100">
-        <h2 class="text-base font-bold text-stone-800 flex items-center gap-2 mb-3">
-          <span class="w-6 h-6 rounded-full bg-sage-100 text-sage-700 text-xs flex items-center justify-center font-bold">4</span>
-          <span>还有什么特别要求或想说的？</span>
-        </h2>
-        <textarea
-          id="note-input"
-          rows="2"
-          placeholder="比如：几点下班、需要接送、或者想吃甜品（选填）..."
-          class="w-full text-sm bg-cream-50 border border-sage-200 rounded-2xl px-4 py-3 text-stone-700 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-sage-400 focus:border-transparent transition resize-none"
-        ></textarea>
-      </div>
+    <button type="button" class="action-btn btn-wa" id="waBtn">直接发回 WhatsApp 💬</button>
+    <button type="button" class="action-btn btn-copy" id="copyBtn">一键复制预约结果 📋</button>
+    <button type="button" class="btn-close" id="closeBtn">返回修改</button>
+  </div>
+</div>
 
-      <!-- 6. 提交按钮 -->
-      <div class="pt-1">
-        <button
-          id="submit-btn"
-          type="button"
-          class="w-full bg-sage-600 hover:bg-sage-700 active:scale-[0.99] text-white font-semibold text-base py-4 px-6 rounded-2xl shadow-soft transition-all flex items-center justify-center gap-2 cursor-pointer"
-        >
-          <span>确认 Booking</span>
-          <span>✨</span>
-        </button>
-      </div>
-    </section>
+<script>
+  // Telegram 机器人配置
+  const TELEGRAM_BOT_TOKEN = "8985213931:AAGTbG9LigqiGLUtQN_RRqZvZuir7tN_4dY";
+  const TELEGRAM_CHAT_ID = "1121733230";
 
-    <!-- 7. 确认预约凭证卡片（提交后展示） -->
-    <section id="receipt-section" class="hidden animate-pop-in">
-      <div class="bg-white rounded-3xl shadow-soft border border-sage-200 overflow-hidden relative">
-        <!-- 顶部绿意横幅 -->
-        <div class="bg-sage-600 text-white px-6 py-5 text-center">
-          <div class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-white/20 text-2xl mb-2">
-            🎉
-          </div>
-          <h2 class="text-xl font-bold tracking-wide">Booking 已锁定！</h2>
-          <p class="text-sage-100 text-sm mt-1">这次绝不迟到，也不用排队了 ✅</p>
-        </div>
+  let selectedDate = "";
+  let selectedTime = "";
+  let selectedFood = "";
+  let summaryText = "";
 
-        <!-- 票据主体信息 -->
-        <div class="p-6 space-y-4">
-          <div class="flex items-center justify-between text-xs text-stone-400">
-            <span>BOOKING PASS</span>
-            <span id="ticket-id" class="font-mono font-semibold text-sage-700 bg-sage-50 px-2.5 py-1 rounded-lg">#JIO-2026</span>
-          </div>
-
-          <div class="space-y-3 pt-1">
-            <div class="flex justify-between items-start gap-4">
-              <span class="text-xs font-medium text-stone-400 shrink-0 mt-0.5">预约日期</span>
-              <span id="summary-date" class="text-sm font-bold text-stone-800 text-right">-</span>
-            </div>
-
-            <div class="flex justify-between items-start gap-4">
-              <span class="text-xs font-medium text-stone-400 shrink-0 mt-0.5">时间时段</span>
-              <span id="summary-time" class="text-sm font-bold text-stone-800 text-right">-</span>
-            </div>
-
-            <div class="flex justify-between items-start gap-4">
-              <span class="text-xs font-medium text-stone-400 shrink-0 mt-0.5">想吃 / 活动</span>
-              <span id="summary-food" class="text-sm font-bold text-stone-800 text-right">-</span>
-            </div>
-
-            <div id="summary-note-row" class="flex justify-between items-start gap-4 hidden">
-              <span class="text-xs font-medium text-stone-400 shrink-0 mt-0.5">特别备注</span>
-              <span id="summary-note" class="text-sm font-medium text-stone-600 text-right break-words max-w-[68%]">-</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- 虚线分割线与票券左右半圆缺口 -->
-        <div class="relative py-2">
-          <div class="ticket-notch-left"></div>
-          <div class="border-t-2 border-dashed border-sage-200 mx-4"></div>
-          <div class="ticket-notch-right"></div>
-        </div>
-
-        <!-- 底部操作按钮：WhatsApp 发送 & 一键复制 -->
-        <div class="p-6 pt-3 bg-cream-50/70 space-y-3">
-          <p class="text-xs text-center text-stone-500 mb-2">
-            选好啦！把这张 Booking 凭证发回聊天框给我吧 👇
-          </p>
-
-          <!-- 直接发回 WhatsApp -->
-          <a
-            id="whatsapp-share-btn"
-            href="#"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="w-full bg-[#25D366] hover:bg-[#20bd5a] active:scale-[0.99] text-white font-semibold text-sm py-3.5 px-5 rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2"
-          >
-            <!-- WhatsApp 简洁 SVG 图标 -->
-            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
-            </svg>
-            <span>直接发回 WhatsApp</span>
-          </a>
-
-          <!-- 一键复制预约结果 -->
-          <button
-            id="copy-btn"
-            type="button"
-            class="w-full bg-white hover:bg-sage-50 active:scale-[0.99] text-sage-700 border border-sage-200 font-semibold text-sm py-3.5 px-5 rounded-2xl transition-all flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <span>📋</span>
-            <span>一键复制预约结果</span>
-          </button>
-
-          <!-- 返回修改 -->
-          <button
-            id="edit-btn"
-            type="button"
-            class="w-full text-stone-400 hover:text-stone-600 text-xs font-medium py-2 transition cursor-pointer"
-          >
-            ← 想改一下时间或想吃的？重新选择
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 页脚小彩蛋 -->
-    <footer class="text-center mt-8 text-xs text-stone-400">
-      <p>Made specially for our next hangout 🥑✨</p>
-    </footer>
-  </main>
-
-  <!-- 隐藏的 textarea 用于兼容性最好的 execCommand 复制 -->
-  <textarea id="clipboard-helper" class="sr-only" aria-hidden="true"></textarea>
-
-  <script>
-    // ==========================================
-    // 1. 数据配置（对应下周 2026年12月21日 - 12月27日）
-    // ==========================================
-    const DATE_OPTIONS = [
-      { id: 'mon', day: '周一', date: '12月21日', tag: '下周一开始' },
-      { id: 'tue', day: '周二', date: '12月22日', tag: '' },
-      { id: 'wed', day: '周三', date: '12月23日', tag: '' },
-      { id: 'thu', day: '周四', date: '12月24日', tag: '平安夜 🎄' },
-      { id: 'fri', day: '周五', date: '12月25日', tag: '圣诞节 🎅' },
-      { id: 'sat', day: '周六', date: '12月26日', tag: '周末' },
-      { id: 'sun', day: '周日', date: '12月27日', tag: '周末' },
-      { id: 'flex', day: '其他时间', date: '我们再商量', tag: '看你方便' },
-    ];
-
-    const TIME_OPTIONS = [
-      { id: 'lunch', label: '午餐 Lunch', icon: '☀️' },
-      { id: 'teatime', label: '下午茶 / 喝杯东西', icon: '☕' },
-      { id: 'dinner', label: '晚餐 Dinner', icon: '🌙' },
-      { id: 'supper', label: '宵夜 Supper', icon: '🍢' },
-    ];
-
-    const FOOD_OPTIONS = [
-      { id: 'hotpot', label: '火锅 Hotpot', icon: '🍲', desc: '热腾腾一边吃一边聊' },
-      { id: 'japanese', label: '日料 / 寿司', icon: '🍣', desc: '精致清爽不出错' },
-      { id: 'western', label: '西餐 / Cafe', icon: '🍝', desc: '环境舒服适合拍照聊天' },
-      { id: 'local', label: '本地美食 / 随便逛逛', icon: '🍜', desc: '轻松自在吃点地道好料' },
-      { id: 'surprise', label: '由你决定 (我负责安排)', icon: '✨', desc: '你人到就好，交给我来想' },
-    ];
-
-    // ==========================================
-    // 2. 状态管理
-    // ==========================================
-    const state = {
-      selectedDate: null,
-      selectedTime: null,
-      selectedFood: null,
-      customFood: '',
-      note: '',
-      formattedShareText: ''
-    };
-
-    // ==========================================
-    // 3. 提示框 Toast 工具函数（不使用 alert）
-    // ==========================================
-    let toastTimer = null;
-    function showToast(message, icon = '✨') {
-      const toast = document.getElementById('toast');
-      const toastText = document.getElementById('toast-text');
-      const toastIcon = document.getElementById('toast-icon');
-
-      toastText.textContent = message;
-      toastIcon.textContent = icon;
-
-      toast.classList.remove('opacity-0', '-translate-y-2', 'pointer-events-none');
-      toast.classList.add('opacity-100', 'translate-y-0');
-
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove('opacity-100', 'translate-y-0');
-        toast.classList.add('opacity-0', '-translate-y-2', 'pointer-events-none');
-      }, 2600);
-    }
-
-    // ==========================================
-    // 4. 渲染选项卡片
-    // ==========================================
-    function renderDates() {
-      const container = document.getElementById('date-grid');
-      container.innerHTML = DATE_OPTIONS.map(item => {
-        const isSelected = state.selectedDate === item.id;
-        return `
-          <button
-            type="button"
-            onclick="selectDate('${item.id}')"
-            class="option-card text-left p-3.5 rounded-2xl border flex flex-col justify-between cursor-pointer ${
-              isSelected
-                ? 'bg-sage-600 text-white border-sage-600 shadow-sm'
-                : 'bg-cream-50/70 hover:bg-sage-50 text-stone-700 border-sage-200/80'
-            }"
-          >
-            <div class="flex items-center justify-between w-full">
-              <span class="font-bold text-sm">${item.day}</span>
-              ${
-                item.tag
-                  ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md font-medium ${
-                      isSelected ? 'bg-white/20 text-white' : 'bg-sage-100 text-sage-700'
-                    }">${item.tag}</span>`
-                  : ''
-              }
-            </div>
-            <span class="text-xs mt-1.5 ${isSelected ? 'text-sage-100' : 'text-stone-500'}">
-              ${item.date}
-            </span>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function renderTimes() {
-      const container = document.getElementById('time-grid');
-      container.innerHTML = TIME_OPTIONS.map(item => {
-        const isSelected = state.selectedTime === item.id;
-        return `
-          <button
-            type="button"
-            onclick="selectTime('${item.id}')"
-            class="option-card px-3.5 py-3 rounded-2xl border text-left flex items-center gap-2.5 cursor-pointer ${
-              isSelected
-                ? 'bg-sage-600 text-white border-sage-600 shadow-sm'
-                : 'bg-cream-50/70 hover:bg-sage-50 text-stone-700 border-sage-200/80'
-            }"
-          >
-            <span class="text-lg leading-none">${item.icon}</span>
-            <span class="text-xs sm:text-sm font-semibold leading-tight">${item.label}</span>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function renderFoods() {
-      const container = document.getElementById('food-grid');
-      container.innerHTML = FOOD_OPTIONS.map(item => {
-        const isSelected = state.selectedFood === item.id;
-        return `
-          <button
-            type="button"
-            onclick="selectFood('${item.id}')"
-            class="option-card w-full p-3.5 rounded-2xl border text-left flex items-center justify-between cursor-pointer ${
-              isSelected
-                ? 'bg-sage-600 text-white border-sage-600 shadow-sm'
-                : 'bg-cream-50/70 hover:bg-sage-50 text-stone-700 border-sage-200/80'
-            }"
-          >
-            <div class="flex items-center gap-3">
-              <span class="text-xl">${item.icon}</span>
-              <div>
-                <div class="text-sm font-bold">${item.label}</div>
-                <div class="text-xs mt-0.5 ${isSelected ? 'text-sage-100' : 'text-stone-400'}">${item.desc}</div>
-              </div>
-            </div>
-            <div class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
-              isSelected ? 'border-white bg-white text-sage-600' : 'border-sage-300'
-            }">
-              ${isSelected ? '<span class="text-xs font-bold">✓</span>' : ''}
-            </div>
-          </button>
-        `;
-      }).join('');
-    }
-
-    // ==========================================
-    // 5. 交互选择事件
-    // ==========================================
-    window.selectDate = function(id) {
-      state.selectedDate = id;
-      renderDates();
-    };
-
-    window.selectTime = function(id) {
-      state.selectedTime = id;
-      renderTimes();
-    };
-
-    window.selectFood = function(id) {
-      state.selectedFood = id;
-      renderFoods();
-    };
-
-    // ==========================================
-    // 6. 提交与生成电子预约小票
-    // ==========================================
-    function handleConfirmBooking() {
-      const customFoodVal = document.getElementById('custom-food-input').value.trim();
-      const noteVal = document.getElementById('note-input').value.trim();
-
-      // 基础校验（温和提示）
-      if (!state.selectedDate) {
-        showToast('先选一天下周有空的日子吧 🗓️', '👆');
-        return;
-      }
-      if (!state.selectedTime) {
-        showToast('还没选时段哦（午餐 / 晚餐 / 喝杯东西）⏰', '👆');
-        return;
-      }
-      if (!state.selectedFood && !customFoodVal) {
-        showToast('选一个想吃的，或者选“由你决定”也可以 😋', '🍽️');
-        return;
-      }
-
-      const dateObj = DATE_OPTIONS.find(d => d.id === state.selectedDate);
-      const timeObj = TIME_OPTIONS.find(t => t.id === state.selectedTime);
-      const foodObj = FOOD_OPTIONS.find(f => f.id === state.selectedFood);
-
-      const dateDisplay = dateObj.id === 'flex'
-        ? `${dateObj.day}（${dateObj.date}）`
-        : `下${dateObj.day} (${dateObj.date})`;
-
-      const timeDisplay = `${timeObj.icon} ${timeObj.label}`;
-
-      let foodDisplay = '';
-      if (foodObj && customFoodVal) {
-        foodDisplay = `${foodObj.icon} ${foodObj.label}（想吃：${customFoodVal}）`;
-      } else if (foodObj) {
-        foodDisplay = `${foodObj.icon} ${foodObj.label}`;
-      } else {
-        foodDisplay = `🍴 ${customFoodVal}`;
-      }
-
-      // 生成随机趣味编号
-      const randomCode = Math.floor(100 + Math.random() * 900);
-      document.getElementById('ticket-id').textContent = `#JIO-${randomCode}`;
-
-      // 填充小票界面
-      document.getElementById('summary-date').textContent = dateDisplay;
-      document.getElementById('summary-time').textContent = timeDisplay;
-      document.getElementById('summary-food').textContent = foodDisplay;
-
-      const noteRow = document.getElementById('summary-note-row');
-      if (noteVal) {
-        document.getElementById('summary-note').textContent = noteVal;
-        noteRow.classList.remove('hidden');
-      } else {
-        noteRow.classList.add('hidden');
-      }
-
-      // 组装发回 WhatsApp 的俏皮回复文案
-      let shareLines = [
-        `我用你的 Booking System 预约好啦！✅`,
-        `🗓️ 日期：${dateDisplay}`,
-        `⏰ 时段：${timeDisplay}`,
-        `🍽️ 想吃：${foodDisplay}`
-      ];
-      if (noteVal) {
-        shareLines.push(`💬 备注：${noteVal}`);
-      }
-      shareLines.push(`这次不准慢了哈哈哈哈 🤏`);
-
-      state.formattedShareText = shareLines.join('\n');
-
-      // 设置 WhatsApp 分享链接
-      const waUrl = `https://wa.me/?text=${encodeURIComponent(state.formattedShareText)}`;
-      document.getElementById('whatsapp-share-btn').setAttribute('href', waUrl);
-
-      // 切换视图
-      document.getElementById('booking-form-section').classList.add('hidden');
-      document.getElementById('receipt-section').classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // ==========================================
-    // 7. 复制功能（使用兼容性最佳的 execCommand）
-    // ==========================================
-    function copyBookingResult() {
-      if (!state.formattedShareText) return;
-
-      try {
-        const helper = document.getElementById('clipboard-helper');
-        helper.value = state.formattedShareText;
-        helper.classList.remove('sr-only');
-        helper.select();
-        helper.setSelectionRange(0, 99999);
-
-        const successful = document.execCommand('copy');
-        helper.classList.add('sr-only');
-
-        if (successful) {
-          showToast('已复制预约结果！快去粘贴发给他吧 📋', '✅');
-        } else {
-          showToast('复制没成功，可以直接点上方发回 WhatsApp 哦', '💬');
-        }
-      } catch (err) {
-        showToast('可以直接点上方“直接发回 WhatsApp”发送哦', '💬');
-      }
-    }
-
-    // ==========================================
-    // 8. 初始化事件绑定
-    // ==========================================
-    window.addEventListener('DOMContentLoaded', () => {
-      renderDates();
-      renderTimes();
-      renderFoods();
-
-      document.getElementById('submit-btn').addEventListener('click', handleConfirmBooking);
-      document.getElementById('copy-btn').addEventListener('click', copyBookingResult);
-      document.getElementById('edit-btn').addEventListener('click', () => {
-        document.getElementById('receipt-section').classList.add('hidden');
-        document.getElementById('booking-form-section').classList.remove('hidden');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+  function setupSelection(containerId, setter) {
+    const container = document.getElementById(containerId);
+    const buttons = container.querySelectorAll("button");
+    buttons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        buttons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        setter(btn.getAttribute("data-val"));
       });
     });
-  </script>
+  }
+
+  setupSelection("dateGrid", val => selectedDate = val);
+  setupSelection("timeGrid", val => selectedTime = val);
+  setupSelection("foodGrid", val => selectedFood = val);
+
+  const submitBtn = document.getElementById("submitBtn");
+  const ticketOverlay = document.getElementById("ticketOverlay");
+
+  submitBtn.addEventListener("click", async () => {
+    if (!selectedDate) {
+      alert("请先在 STEP 1 选一个下周有空的日子哦 😊");
+      return;
+    }
+    if (!selectedTime) {
+      alert("请在 STEP 2 选一个方便的时段哦 ⏰");
+      return;
+    }
+    if (!selectedFood) {
+      alert("请在 STEP 3 选一下想吃什么（或者选“随便 / 你决定”）🍽️");
+      return;
+    }
+
+    const note = document.getElementById("noteInput").value.trim() || "无（全权交给你安排）";
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "正在锁定档期并同步通知...";
+
+    const tgMessage =
+      `🎉 收到新的专属约饭预约！\n\n` +
+      `📅 日期：${selectedDate}\n` +
+      `⏰ 时段：${selectedTime}\n` +
+      `🍽️ 料理：${selectedFood}\n` +
+      `📝 备注：${note}\n\n` +
+      `这次终于没慢一点点🤏，快去安排吧！`;
+
+    summaryText =
+      `🍽️ 【下周饭局 Booking 凭证 #001】\n` +
+      `📅 日期：${selectedDate}\n` +
+      `⏰ 时段：${selectedTime}\n` +
+      `🍜 想吃：${selectedFood}\n` +
+      `📝 备注：${note}\n` +
+      `—— 这次手速合格了吧 😎`;
+
+    try {
+      await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: TELEGRAM_CHAT_ID,
+          text: tgMessage
+        })
+      });
+    } catch (err) {
+      console.error("Telegram notification error:", err);
+    }
+
+    document.getElementById("resDate").textContent = selectedDate;
+    document.getElementById("resTime").textContent = selectedTime;
+    document.getElementById("resFood").textContent = selectedFood;
+    document.getElementById("resNote").textContent = note;
+
+    submitBtn.disabled = false;
+    submitBtn.textContent = "确认锁定下周档期 ✨";
+    ticketOverlay.classList.add("show");
+  });
+
+  document.getElementById("waBtn").addEventListener("click", () => {
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(summaryText)}`;
+    window.open(waUrl, "_blank");
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(summaryText);
+      const copyBtn = document.getElementById("copyBtn");
+      copyBtn.textContent = "已复制！快去粘贴发给我 ✅";
+      setTimeout(() => {
+        copyBtn.textContent = "一键复制预约结果 📋";
+      }, 2500);
+    } catch (e) {
+      alert("复制失败，请直接截图或点上方发回 WhatsApp 哦~");
+    }
+  });
+
+  document.getElementById("closeBtn").addEventListener("click", () => {
+    ticketOverlay.classList.remove("show");
+  });
+</script>
+
 </body>
 </html>
